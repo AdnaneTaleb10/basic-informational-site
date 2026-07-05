@@ -1,30 +1,62 @@
 import http from "http";
+import fs from "fs";
 
 const server = http.createServer((req, res) => {
   if (req.url === "/" && req.method === "GET") {
-    res.writeHead(200, {
-      "content-type": "text/plain",
-    });
+    fs.readFile("./views/index.html", "utf-8", (err, data) => {
+      if (err) {
+        res.statusCode = 500;
+        res.end();
+        return;
+      }
 
-    res.end("Home Page");
+      res.writeHead(200, {
+        "content-type": "text/html",
+      });
+      res.end(data);
+    });
   } else if (req.url === "/about" && req.method === "GET") {
-    res.writeHead(200, {
-      "content-type": "text/plain",
-    });
+    fs.readFile("./views/routes/about.html", "utf-8", (err, data) => {
+      if (err) {
+        res.statusCode = 500;
+        res.end();
+        return;
+      }
 
-    res.end("About Page");
+      res.writeHead(200, {
+        "content-type": "text/html",
+      });
+      res.end(data);
+    });
   } else if (req.url === "/contact-me" && req.method === "GET") {
-    res.writeHead(200, {
-      "content-type": "text/plain",
-    });
+    fs.readFile("./views/routes/contact-me.html", "utf-8", (err, data) => {
+      if (err) {
+        res.statusCode = 500;
+        res.end();
+        return;
+      }
 
-    res.end("Contact Me");
+      res.writeHead(200, {
+        "content-type": "text/html",
+      });
+      res.end(data);
+    });
   } else {
-    res.writeHead(404, {
-      "content-type": "text/plain",
-    });
+    fs.readFile("./views/routes/404.html", "utf-8", (err, data) => {
+      if (err) {
+        res.writeHead(500, {
+          "Content-Type": "text/plain",
+        });
 
-    res.end("404 - Page Not Found");
+        res.end("Internal Server Error");
+        return;
+      }
+
+      res.writeHead(404, {
+        "content-type": "text/html",
+      });
+      res.end(data);
+    });
   }
 });
 
