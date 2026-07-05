@@ -1,62 +1,32 @@
 import http from "http";
 import fs from "fs";
 
+function serveFile(filePath, statusCode, res) {
+  fs.readFile(filePath, "utf-8", (err, data) => {
+    if (err) {
+      res.writeHead(500, {
+        "Content-Type": "text/plain",
+      });
+
+      return res.end("Internal Server Error");
+    }
+
+    res.writeHead(statusCode, {
+      "content-type": "text/html",
+    });
+    res.end(data);
+  });
+}
+
 const server = http.createServer((req, res) => {
   if (req.url === "/" && req.method === "GET") {
-    fs.readFile("./views/index.html", "utf-8", (err, data) => {
-      if (err) {
-        res.statusCode = 500;
-        res.end();
-        return;
-      }
-
-      res.writeHead(200, {
-        "content-type": "text/html",
-      });
-      res.end(data);
-    });
+    serveFile("./views/index.html", 200, res);
   } else if (req.url === "/about" && req.method === "GET") {
-    fs.readFile("./views/routes/about.html", "utf-8", (err, data) => {
-      if (err) {
-        res.statusCode = 500;
-        res.end();
-        return;
-      }
-
-      res.writeHead(200, {
-        "content-type": "text/html",
-      });
-      res.end(data);
-    });
+    serveFile("./views/routes/about.html", 200, res);
   } else if (req.url === "/contact-me" && req.method === "GET") {
-    fs.readFile("./views/routes/contact-me.html", "utf-8", (err, data) => {
-      if (err) {
-        res.statusCode = 500;
-        res.end();
-        return;
-      }
-
-      res.writeHead(200, {
-        "content-type": "text/html",
-      });
-      res.end(data);
-    });
+    serveFile("./views/routes/contact-me.html", 200, res);
   } else {
-    fs.readFile("./views/routes/404.html", "utf-8", (err, data) => {
-      if (err) {
-        res.writeHead(500, {
-          "Content-Type": "text/plain",
-        });
-
-        res.end("Internal Server Error");
-        return;
-      }
-
-      res.writeHead(404, {
-        "content-type": "text/html",
-      });
-      res.end(data);
-    });
+    serveFile("./views/routes/404.html", 404, res);
   }
 });
 
