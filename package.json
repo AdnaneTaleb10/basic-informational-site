@@ -4,12 +4,13 @@
   "description": "A basic informational website built with Node.js and TypeScript",
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/server.ts",
+    "dev": "nodemon --watch src --ext ts --exec tsx src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js"
   },
   "devDependencies": {
-    "@types/node": "^25.0.0",
+    "@types/node": "^25.9.13",
+    "nodemon": "^3.1.14",
     "tsx": "^4.20.0",
     "typescript": "^5.9.0"
   }
