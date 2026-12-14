@@ -38,6 +38,11 @@ const server = http.createServer(
       return;
     }
 
+    if (req.method === "GET" && req.url === "/contact-me") {
+      serveHtmlFile(res, "contact-me.html", 200);
+      return;
+    }
+
     serveHtmlFile(res, "404.html", 404);
     return;
   },
