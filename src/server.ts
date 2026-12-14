@@ -8,55 +8,37 @@ const VIEWS_DIR = path.join(_dirname, "..", "views");
 
 const PORT = 3000;
 
+const serveHtmlFile = (
+  res: ServerResponse,
+  filePath: string,
+  statusCode: number,
+) => {
+  const pathToFile = path.join(VIEWS_DIR, filePath);
+  fs.readFile(pathToFile, (err, data) => {
+    if (err) {
+      res.writeHead(500, { "Content-Type": "text/plain" });
+      res.end("Internal Server Error");
+      return;
+    }
+    res.writeHead(statusCode, { "Content-Type": "text/html; charset=utf-8" });
+
+    res.end(data);
+  });
+};
+
 const server = http.createServer(
   (req: IncomingMessage, res: ServerResponse) => {
     if (req.method === "GET" && req.url === "/") {
-      const filePath = path.join(VIEWS_DIR, "index.html");
-      fs.readFile(filePath, (err, data) => {
-        if (err) {
-          res.writeHead(500, { "Content-Type": "text/plain" });
-          res.end("Internal Server Error");
-          return;
-        }
-
-        res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-
-        res.end(data);
-      });
-    }
-
-    if (req.method === "GET" && req.url === "/about") {
-      const filePath = path.join(VIEWS_DIR, "about.html");
-      fs.readFile(filePath, (err, data) => {
-        if (err) {
-          res.writeHead(500, { "Content-Type": "text/plain" });
-          res.end("Internal Server Error");
-          return;
-        }
-
-        res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-
-        res.end(data);
-      });
-
+      serveHtmlFile(res, "index.html", 200);
       return;
     }
 
-    const notFoundView = path.join(VIEWS_DIR, "404.html");
-    res.writeHead(404, { "Content-Type": "text/plain" });
-    fs.readFile(notFoundView, (err, data) => {
-      if (err) {
-        res.writeHead(500, { "Content-Type": "text/plain" });
-        res.end("Internal Server Error");
-        return;
-      }
+    if (req.method === "GET" && req.url === "/about") {
+      serveHtmlFile(res, "about.html", 200);
+      return;
+    }
 
-      res.writeHead(404, {
-        "Content-Type": "text/html; charset=utf-8",
-      });
-
-      res.end(data);
-    });
+    serveHtmlFile(res, "404.html", 404);
     return;
   },
 );
